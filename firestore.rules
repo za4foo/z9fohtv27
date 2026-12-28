@@ -1,0 +1,489 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdminEmail() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'zaferedis10.com@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedAdminEmail() ||
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidChannel(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.nameKu is string && data.nameKu.size() >= 1 && data.nameKu.size() <= 80 &&
+        data.category is string && data.category in ['KURDISH', 'LOCAL', 'INTERNATIONAL', 'SPORTS', 'BEIN_SPORTS', 'ALWAN_SPORT', 'SOLO_SPORT', 'KURD_SPORT', 'KURD_MOVIES', 'BEIN_ENTERTAINMENT', 'MBC', 'MOVIE', 'QURAN', 'KIDS', 'TURKISH', 'UHD_4K', 'OSN'] &&
+        data.streamUrl is string && data.streamUrl.size() >= 8 && data.streamUrl.size() <= 1000 &&
+        data.streamUrl.matches('^https?://.+') &&
+        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() >= 8 && data.logoUrl.size() <= 1000 && data.logoUrl.matches('^https?://.+'))) &&
+        (!('serversJson' in data) || (data.serversJson is string && data.serversJson.size() <= 6000)) &&
+        (!('customPackageId' in data) || (data.customPackageId is string && isValidId(data.customPackageId))) &&
+        data.qualityBadge is string && data.qualityBadge.size() >= 1 && data.qualityBadge.size() <= 16 &&
+        data.tagline is string && data.tagline.size() <= 120 &&
+        data.accentColorHex is int &&
+        data.status is string && data.status in ['published', 'hidden'] &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidCustomPackage(data) {
+      return data.nameKu is string && data.nameKu.size() >= 1 && data.nameKu.size() <= 60 &&
+        data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 60 &&
+        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() >= 8 && data.logoUrl.size() <= 1000 && data.logoUrl.matches('^https?://.+'))) &&
+        data.accentColorHex is int &&
+        data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.status is string && data.status in ['published', 'hidden'] &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidVodItem(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.titleKu is string && data.titleKu.size() >= 1 && data.titleKu.size() <= 100 &&
+        data.mediaType is string && data.mediaType in ['MOVIE', 'SERIES'] &&
+        data.genre is string && data.genre.size() >= 1 && data.genre.size() <= 60 &&
+        data.streamUrl is string && data.streamUrl.size() >= 8 && data.streamUrl.size() <= 1000 &&
+        data.streamUrl.matches('^https?://.+') &&
+        (!('posterUrl' in data) || (data.posterUrl is string && data.posterUrl.size() >= 8 && data.posterUrl.size() <= 1000 && data.posterUrl.matches('^https?://.+'))) &&
+        (!('serversJson' in data) || (data.serversJson is string && data.serversJson.size() <= 6000)) &&
+        data.year is string && data.year.size() >= 1 && data.year.size() <= 16 &&
+        data.durationOrSeasons is string && data.durationOrSeasons.size() <= 50 &&
+        data.description is string && data.description.size() <= 300 &&
+        data.qualityBadge is string && data.qualityBadge.size() >= 1 && data.qualityBadge.size() <= 16 &&
+        data.accentColorHex is int &&
+        data.status is string && data.status in ['published', 'hidden'] &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidPromoSlide(data) {
+      return data.titleKu is string && data.titleKu.size() >= 1 && data.titleKu.size() <= 120 &&
+        data.subtitleKu is string && data.subtitleKu.size() <= 200 &&
+        data.imageUrl is string && data.imageUrl.size() >= 8 && data.imageUrl.size() <= 1000 &&
+        data.imageUrl.matches('^https?://.+') &&
+        data.categoryTag is string && data.categoryTag.size() >= 1 && data.categoryTag.size() <= 60 &&
+        data.targetChannelId is string && isValidId(data.targetChannelId) &&
+        data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+        data.status is string && data.status in ['published', 'hidden'] &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidEpgProgram(data) {
+      return data.channelId is string && isValidId(data.channelId) &&
+        data.titleKu is string && data.titleKu.size() >= 1 && data.titleKu.size() <= 120 &&
+        data.titleEn is string && data.titleEn.size() <= 120 &&
+        data.startTime is string && data.startTime.size() >= 1 && data.startTime.size() <= 16 &&
+        data.endTime is string && data.endTime.size() >= 1 && data.endTime.size() <= 16 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.liveNow is bool &&
+        data.descriptionKu is string && data.descriptionKu.size() <= 300 &&
+        data.descriptionEn is string && data.descriptionEn.size() <= 300 &&
+        data.status is string && data.status in ['published', 'hidden'] &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidAppHomeConfig(data) {
+      return data.announcementText is string && data.announcementText.size() <= 240 &&
+        data.showFeaturedSlides is bool &&
+        data.showSpotlight is bool &&
+        data.showCategoryBento is bool &&
+        data.showMoviesSection is bool &&
+        data.showKurdishSection is bool &&
+        data.showInternationalSection is bool &&
+        data.showSportsSection is bool &&
+        data.showLocalSection is bool &&
+        data.kurdishSectionTitle is string && data.kurdishSectionTitle.size() <= 80 &&
+        data.internationalSectionTitle is string && data.internationalSectionTitle.size() <= 80 &&
+        data.sportsSectionTitle is string && data.sportsSectionTitle.size() <= 80 &&
+        data.localSectionTitle is string && data.localSectionTitle.size() <= 80 &&
+        data.moviesSectionTitle is string && data.moviesSectionTitle.size() <= 80 &&
+        (!('categoryOrderCsv' in data) || (data.categoryOrderCsv is string && data.categoryOrderCsv.size() <= 600)) &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    function isValidAppUpdateConfig(data) {
+      return data.enabled is bool &&
+        data.latestVersionCode is int && data.latestVersionCode >= 1 && data.latestVersionCode <= 1000000 &&
+        data.latestVersionName is string && data.latestVersionName.size() >= 1 && data.latestVersionName.size() <= 32 &&
+        data.downloadUrl is string && data.downloadUrl.size() <= 1000 &&
+        ((data.downloadUrl.size() == 0 && !data.enabled) ||
+          (data.downloadUrl.size() >= 8 && data.downloadUrl.matches('^https?://.+'))) &&
+        data.titleKu is string && data.titleKu.size() >= 1 && data.titleKu.size() <= 120 &&
+        data.releaseNotesKu is string && data.releaseNotesKu.size() <= 600 &&
+        data.forceUpdate is bool &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    function isValidAppNotificationConfig(data) {
+      return data.enabled is bool &&
+        data.notificationId is string && data.notificationId.size() <= 64 &&
+        (!data.enabled || (data.notificationId.size() >= 1 && isValidId(data.notificationId))) &&
+        data.titleKu is string && data.titleKu.size() <= 120 &&
+        (!data.enabled || data.titleKu.size() >= 1) &&
+        data.messageKu is string && data.messageKu.size() <= 600 &&
+        (!data.enabled || data.messageKu.size() >= 1) &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    function isSafeSocialField(val) {
+      return val is string && val.size() <= 300 &&
+        (!val.matches('.*://.*') || val.matches('^https?://.+')) &&
+        !val.matches('^(?i)(javascript|file|content):.*');
+    }
+
+    function isValidSocialAccountsConfig(data) {
+      return data.sectionTitleKu is string && data.sectionTitleKu.size() >= 1 && data.sectionTitleKu.size() <= 120 &&
+        isSafeSocialField(data.instagram) &&
+        isSafeSocialField(data.telegram) &&
+        isSafeSocialField(data.tiktok) &&
+        isSafeSocialField(data.youtube) &&
+        isSafeSocialField(data.facebook) &&
+        isSafeSocialField(data.snapchat) &&
+        isSafeSocialField(data.xTwitter) &&
+        isSafeSocialField(data.whatsappOrWebsite) &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    function isSafeLogoUrl(val) {
+      return val is string && val.size() <= 1000 && val.matches('^($|https?://.+)$');
+    }
+
+    function isSafeIconValue(val) {
+      return val is string && val.size() <= 1000 && val.matches('^($|icon:[a-zA-Z0-9_]{1,40}|https?://.+)$');
+    }
+
+    function isValidAppIconsConfig(data) {
+      return isSafeLogoUrl(data.appLogoUrl) &&
+        isSafeIconValue(data.topMenu) &&
+        isSafeIconValue(data.topSearch) &&
+        isSafeIconValue(data.topSettings) &&
+        isSafeIconValue(data.topDownload) &&
+        isSafeIconValue(data.navHome) &&
+        isSafeIconValue(data.navLiveTv) &&
+        isSafeIconValue(data.navMovies) &&
+        isSafeIconValue(data.navEvents) &&
+        isSafeIconValue(data.navLibrary) &&
+        isSafeIconValue(data.navFavorites) &&
+        isSafeIconValue(data.navAbout) &&
+        isSafeIconValue(data.navAdmin) &&
+        isSafeIconValue(data.catAll) &&
+        isSafeIconValue(data.catFavorites) &&
+        isSafeIconValue(data.catKurdish) &&
+        isSafeIconValue(data.catLocal) &&
+        isSafeIconValue(data.catSports) &&
+        isSafeIconValue(data.catBeinEnt) &&
+        isSafeIconValue(data.catMbc) &&
+        isSafeIconValue(data.catMovie) &&
+        isSafeIconValue(data.catQuran) &&
+        isSafeIconValue(data.catKids) &&
+        isSafeIconValue(data.get('catTurkish', '')) &&
+        isSafeIconValue(data.get('cat4kUhd', '')) &&
+        isSafeIconValue(data.get('catOsn', '')) &&
+        isSafeIconValue(data.get('catBeinSports', '')) &&
+        isSafeIconValue(data.get('catAlwanSport', '')) &&
+        isSafeIconValue(data.get('catSoloSport', '')) &&
+        isSafeIconValue(data.get('catKurdSport', '')) &&
+        isSafeIconValue(data.get('catKurdMovies', '')) &&
+        isSafeIconValue(data.catInternational) &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    function isValidFavorite(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.channelId is string && isValidId(data.channelId);
+    }
+
+    function isValidMatch(data) {
+      return data.homeTeam is string && data.homeTeam.size() >= 1 && data.homeTeam.size() <= 80 &&
+        data.awayTeam is string && data.awayTeam.size() >= 1 && data.awayTeam.size() <= 80 &&
+        (!('homeLogoUrl' in data) || (data.homeLogoUrl is string && data.homeLogoUrl.size() >= 8 && data.homeLogoUrl.size() <= 1000 && data.homeLogoUrl.matches('^https?://.+'))) &&
+        (!('awayLogoUrl' in data) || (data.awayLogoUrl is string && data.awayLogoUrl.size() >= 8 && data.awayLogoUrl.size() <= 1000 && data.awayLogoUrl.matches('^https?://.+'))) &&
+        (!('homeScore' in data) || (data.homeScore is int && data.homeScore >= 0 && data.homeScore <= 99)) &&
+        (!('awayScore' in data) || (data.awayScore is int && data.awayScore >= 0 && data.awayScore <= 99)) &&
+        data.leagueName is string && data.leagueName.size() >= 1 && data.leagueName.size() <= 80 &&
+        data.matchTimeText is string && data.matchTimeText.size() >= 1 && data.matchTimeText.size() <= 32 &&
+        data.dateKey is string && data.dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.matchStatus is string && data.matchStatus in ['LIVE', 'UPCOMING', 'FINISHED'] &&
+        data.targetChannelId is string && isValidId(data.targetChannelId) &&
+        data.channelLabel is string && data.channelLabel.size() >= 1 && data.channelLabel.size() <= 60 &&
+        data.status is string && data.status in ['published', 'hidden'] &&
+        data.accentColorHex is int &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /channels/{channelId} {
+      allow get: if isValidId(channelId) && (isAdmin() || (resource != null && resource.data.status == 'published'));
+      allow list: if resource.data.status == 'published' || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(channelId) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().keys().hasAll(['name', 'nameKu', 'category', 'streamUrl', 'qualityBadge', 'tagline', 'accentColorHex', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['name', 'nameKu', 'category', 'streamUrl', 'logoUrl', 'serversJson', 'customPackageId', 'qualityBadge', 'tagline', 'accentColorHex', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidChannel(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(channelId) &&
+        isValidChannel(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'nameKu', 'category', 'streamUrl', 'logoUrl', 'serversJson', 'customPackageId', 'qualityBadge', 'tagline', 'accentColorHex', 'status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(channelId);
+    }
+
+    match /packages/{packageId} {
+      allow get: if isValidId(packageId) && (isAdmin() || (resource != null && resource.data.status == 'published'));
+      allow list: if resource.data.status == 'published' || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(packageId) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().keys().hasAll(['nameKu', 'nameEn', 'accentColorHex', 'sortOrder', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['nameKu', 'nameEn', 'logoUrl', 'accentColorHex', 'sortOrder', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidCustomPackage(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(packageId) &&
+        isValidCustomPackage(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['nameKu', 'nameEn', 'logoUrl', 'accentColorHex', 'sortOrder', 'status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(packageId);
+    }
+
+    match /vod/{vodId} {
+      allow get: if isValidId(vodId) && (isAdmin() || (resource != null && resource.data.status == 'published'));
+      allow list: if resource.data.status == 'published' || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(vodId) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().keys().hasAll(['title', 'titleKu', 'mediaType', 'genre', 'streamUrl', 'year', 'durationOrSeasons', 'description', 'qualityBadge', 'accentColorHex', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['title', 'titleKu', 'mediaType', 'genre', 'streamUrl', 'posterUrl', 'serversJson', 'year', 'durationOrSeasons', 'description', 'qualityBadge', 'accentColorHex', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidVodItem(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(vodId) &&
+        isValidVodItem(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'titleKu', 'mediaType', 'genre', 'streamUrl', 'posterUrl', 'serversJson', 'year', 'durationOrSeasons', 'description', 'qualityBadge', 'accentColorHex', 'status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(vodId);
+    }
+
+    match /slides/{slideId} {
+      allow get: if isValidId(slideId) && (isAdmin() || (resource != null && resource.data.status == 'published'));
+      allow list: if resource.data.status == 'published' || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(slideId) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().keys().hasAll(['titleKu', 'subtitleKu', 'imageUrl', 'categoryTag', 'targetChannelId', 'sortOrder', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['titleKu', 'subtitleKu', 'imageUrl', 'categoryTag', 'targetChannelId', 'sortOrder', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidPromoSlide(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(slideId) &&
+        isValidPromoSlide(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['titleKu', 'subtitleKu', 'imageUrl', 'categoryTag', 'targetChannelId', 'sortOrder', 'status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(slideId);
+    }
+
+    match /epg_programs/{programId} {
+      allow get: if isValidId(programId) && (isAdmin() || (resource != null && resource.data.status == 'published'));
+      allow list: if resource.data.status == 'published' || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(programId) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().keys().hasAll(['channelId', 'titleKu', 'titleEn', 'startTime', 'endTime', 'category', 'liveNow', 'descriptionKu', 'descriptionEn', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['channelId', 'titleKu', 'titleEn', 'startTime', 'endTime', 'category', 'liveNow', 'descriptionKu', 'descriptionEn', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidEpgProgram(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(programId) &&
+        isValidEpgProgram(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['channelId', 'titleKu', 'titleEn', 'startTime', 'endTime', 'category', 'liveNow', 'descriptionKu', 'descriptionEn', 'status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(programId);
+    }
+
+    match /matches/{matchId} {
+      allow get: if isValidId(matchId) && (isAdmin() || (resource != null && resource.data.status == 'published'));
+      allow list: if resource.data.status == 'published' || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(matchId) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().keys().hasAll(['homeTeam', 'awayTeam', 'leagueName', 'matchTimeText', 'dateKey', 'matchStatus', 'targetChannelId', 'channelLabel', 'status', 'accentColorHex', 'createdBy', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['homeTeam', 'awayTeam', 'homeLogoUrl', 'awayLogoUrl', 'homeScore', 'awayScore', 'leagueName', 'matchTimeText', 'dateKey', 'matchStatus', 'targetChannelId', 'channelLabel', 'status', 'accentColorHex', 'createdBy', 'createdAt', 'updatedAt']) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidMatch(incoming());
+
+      allow update: if isAdmin() &&
+        isValidId(matchId) &&
+        isValidMatch(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['homeTeam', 'awayTeam', 'homeLogoUrl', 'awayLogoUrl', 'homeScore', 'awayScore', 'leagueName', 'matchTimeText', 'dateKey', 'matchStatus', 'targetChannelId', 'channelLabel', 'status', 'accentColorHex', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(matchId);
+    }
+
+    match /app_config/{configId} {
+      allow list: if isAdmin();
+    }
+
+    match /app_config/global {
+      allow get: if true;
+      allow create: if isAdmin() &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().keys().hasAll(['announcementText', 'showFeaturedSlides', 'showSpotlight', 'showCategoryBento', 'showMoviesSection', 'showKurdishSection', 'showInternationalSection', 'showSportsSection', 'showLocalSection', 'kurdishSectionTitle', 'internationalSectionTitle', 'sportsSectionTitle', 'localSectionTitle', 'moviesSectionTitle', 'updatedBy', 'updatedAt']) &&
+        incoming().keys().hasOnly(['announcementText', 'showFeaturedSlides', 'showSpotlight', 'showCategoryBento', 'showMoviesSection', 'showKurdishSection', 'showInternationalSection', 'showSportsSection', 'showLocalSection', 'kurdishSectionTitle', 'internationalSectionTitle', 'sportsSectionTitle', 'localSectionTitle', 'moviesSectionTitle', 'categoryOrderCsv', 'updatedBy', 'updatedAt']) &&
+        isValidAppHomeConfig(incoming());
+      allow update: if isAdmin() &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().keys().hasOnly(['announcementText', 'showFeaturedSlides', 'showSpotlight', 'showCategoryBento', 'showMoviesSection', 'showKurdishSection', 'showInternationalSection', 'showSportsSection', 'showLocalSection', 'kurdishSectionTitle', 'internationalSectionTitle', 'sportsSectionTitle', 'localSectionTitle', 'moviesSectionTitle', 'categoryOrderCsv', 'updatedBy', 'updatedAt']) &&
+        isValidAppHomeConfig(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /app_config/update {
+      allow get: if true;
+      allow create: if isAdmin() &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().keys().hasAll(['enabled', 'latestVersionCode', 'latestVersionName', 'downloadUrl', 'titleKu', 'releaseNotesKu', 'forceUpdate', 'updatedBy', 'updatedAt']) &&
+        incoming().keys().hasOnly(['enabled', 'latestVersionCode', 'latestVersionName', 'downloadUrl', 'titleKu', 'releaseNotesKu', 'forceUpdate', 'updatedBy', 'updatedAt']) &&
+        isValidAppUpdateConfig(incoming());
+      allow update: if isAdmin() &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().keys().hasOnly(['enabled', 'latestVersionCode', 'latestVersionName', 'downloadUrl', 'titleKu', 'releaseNotesKu', 'forceUpdate', 'updatedBy', 'updatedAt']) &&
+        isValidAppUpdateConfig(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /app_config/social {
+      allow get: if true;
+      allow create: if isAdmin() &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().keys().hasAll(['sectionTitleKu', 'instagram', 'telegram', 'tiktok', 'youtube', 'facebook', 'snapchat', 'xTwitter', 'whatsappOrWebsite', 'updatedBy', 'updatedAt']) &&
+        incoming().keys().hasOnly(['sectionTitleKu', 'instagram', 'telegram', 'tiktok', 'youtube', 'facebook', 'snapchat', 'xTwitter', 'whatsappOrWebsite', 'updatedBy', 'updatedAt']) &&
+        isValidSocialAccountsConfig(incoming());
+      allow update: if isAdmin() &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().keys().hasOnly(['sectionTitleKu', 'instagram', 'telegram', 'tiktok', 'youtube', 'facebook', 'snapchat', 'xTwitter', 'whatsappOrWebsite', 'updatedBy', 'updatedAt']) &&
+        isValidSocialAccountsConfig(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /app_config/icons {
+      allow get: if true;
+      allow create: if isAdmin() &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().keys().hasAll(['appLogoUrl', 'topMenu', 'topSearch', 'topSettings', 'topDownload', 'navHome', 'navLiveTv', 'navMovies', 'navEvents', 'navLibrary', 'navFavorites', 'navAbout', 'navAdmin', 'catAll', 'catFavorites', 'catKurdish', 'catLocal', 'catSports', 'catBeinEnt', 'catMbc', 'catMovie', 'catQuran', 'catKids', 'catInternational', 'updatedBy', 'updatedAt']) &&
+        incoming().keys().hasOnly(['appLogoUrl', 'topMenu', 'topSearch', 'topSettings', 'topDownload', 'navHome', 'navLiveTv', 'navMovies', 'navEvents', 'navLibrary', 'navFavorites', 'navAbout', 'navAdmin', 'catAll', 'catFavorites', 'catKurdish', 'catLocal', 'catSports', 'catBeinSports', 'catAlwanSport', 'catSoloSport', 'catKurdSport', 'catKurdMovies', 'catBeinEnt', 'catMbc', 'catMovie', 'catQuran', 'catKids', 'catTurkish', 'cat4kUhd', 'catOsn', 'catInternational', 'updatedBy', 'updatedAt']) &&
+        isValidAppIconsConfig(incoming());
+      allow update: if isAdmin() &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().keys().hasOnly(['appLogoUrl', 'topMenu', 'topSearch', 'topSettings', 'topDownload', 'navHome', 'navLiveTv', 'navMovies', 'navEvents', 'navLibrary', 'navFavorites', 'navAbout', 'navAdmin', 'catAll', 'catFavorites', 'catKurdish', 'catLocal', 'catSports', 'catBeinSports', 'catAlwanSport', 'catSoloSport', 'catKurdSport', 'catKurdMovies', 'catBeinEnt', 'catMbc', 'catMovie', 'catQuran', 'catKids', 'catTurkish', 'cat4kUhd', 'catOsn', 'catInternational', 'updatedBy', 'updatedAt']) &&
+        isValidAppIconsConfig(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /app_config/notification {
+      allow get: if true;
+      allow create: if isAdmin() &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().keys().hasAll(['enabled', 'notificationId', 'titleKu', 'messageKu', 'updatedBy', 'updatedAt']) &&
+        incoming().keys().hasOnly(['enabled', 'notificationId', 'titleKu', 'messageKu', 'updatedBy', 'updatedAt']) &&
+        isValidAppNotificationConfig(incoming());
+      allow update: if isAdmin() &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().keys().hasOnly(['enabled', 'notificationId', 'titleKu', 'messageKu', 'updatedBy', 'updatedAt']) &&
+        isValidAppNotificationConfig(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /favorites/{channelId} {
+        allow get: if isSignedIn() && request.auth.uid == userId && isValidId(channelId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+          request.auth.uid == userId &&
+          isValidId(channelId) &&
+          incoming().userId == request.auth.uid &&
+          incoming().channelId == channelId &&
+          incoming().keys().hasAll(['userId', 'channelId', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'channelId', 'createdAt']) &&
+          incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+          isValidFavorite(incoming());
+
+        allow update: if false;
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(channelId);
+      }
+    }
+  }
+}

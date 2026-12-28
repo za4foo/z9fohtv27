@@ -1,0 +1,27 @@
+{
+  "name": "z9fohtv",
+  "short_name": "z9fohtv",
+  "description": "پەخشا ڕاستەوخۆ یا کەناڵێن کوردی، وەرزشی و جیهانی و فلم و زنجیران بۆ هەمی تەلەفۆنان",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08090E",
+  "theme_color": "#08090E",
+  "lang": "ku",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

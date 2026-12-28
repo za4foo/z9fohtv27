@@ -1,0 +1,304 @@
+{
+  "entities": {
+    "Channel": {
+      "title": "Channel",
+      "description": "A live TV stream channel managed by the app admin (or overriding a built-in channel) and streamed to users.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Channel display name in Latin/English." },
+        "nameKu": { "type": "string", "description": "Channel display name in Kurdish." },
+        "category": {
+          "type": "string",
+          "enum": ["KURDISH", "LOCAL", "INTERNATIONAL", "SPORTS", "BEIN_ENTERTAINMENT", "MBC", "MOVIE", "QURAN", "KIDS", "TURKISH", "UHD_4K", "OSN"],
+          "description": "Channel category."
+        },
+        "streamUrl": { "type": "string", "description": "Live HLS/HTTP stream URL." },
+        "logoUrl": { "type": "string", "description": "Optional channel logo image URL." },
+        "qualityBadge": { "type": "string", "description": "Stream quality badge (FHD, HD, 4K, LIVE)." },
+        "tagline": { "type": "string", "description": "Short channel subtitle or description." },
+        "accentColorHex": { "type": "integer", "description": "ARGB color integer for channel card styling." },
+        "status": { "type": "string", "enum": ["published", "hidden"], "description": "Publication visibility state." },
+        "createdBy": { "type": "string", "description": "UID of the admin who created the channel." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp." }
+      },
+      "required": [
+        "name", "nameKu", "category", "streamUrl", "qualityBadge", "tagline",
+        "accentColorHex", "status", "createdBy", "createdAt", "updatedAt"
+      ]
+    },
+    "VodItem": {
+      "title": "VodItem",
+      "description": "A movie or series item managed by the app admin and streamed on demand.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Movie or series title in English/original language." },
+        "titleKu": { "type": "string", "description": "Movie or series title in Kurdish." },
+        "mediaType": { "type": "string", "enum": ["MOVIE", "SERIES"], "description": "Movie or Series." },
+        "genre": { "type": "string", "description": "Genre label." },
+        "streamUrl": { "type": "string", "description": "Stream URL (.m3u8, .mp4, etc.)." },
+        "posterUrl": { "type": "string", "description": "Optional poster image URL." },
+        "year": { "type": "string", "description": "Release year string." },
+        "durationOrSeasons": { "type": "string", "description": "Duration or season/episode summary." },
+        "description": { "type": "string", "description": "Short storyline or synopsis." },
+        "qualityBadge": { "type": "string", "description": "Quality badge (FHD, 4K, HD)." },
+        "accentColorHex": { "type": "integer", "description": "ARGB color integer for card styling." },
+        "status": { "type": "string", "enum": ["published", "hidden"], "description": "Publication visibility state." },
+        "createdBy": { "type": "string", "description": "UID of the admin who created the item." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp." }
+      },
+      "required": [
+        "title", "titleKu", "mediaType", "genre", "streamUrl", "year",
+        "durationOrSeasons", "description", "qualityBadge", "accentColorHex",
+        "status", "createdBy", "createdAt", "updatedAt"
+      ]
+    },
+    "PromoSlideItem": {
+      "title": "PromoSlideItem",
+      "description": "Home featured carousel banner slide managed by the app admin.",
+      "type": "object",
+      "properties": {
+        "titleKu": { "type": "string", "description": "Banner headline." },
+        "subtitleKu": { "type": "string", "description": "Banner subtitle." },
+        "imageUrl": { "type": "string", "description": "Banner image URL." },
+        "categoryTag": { "type": "string", "description": "Badge label." },
+        "targetChannelId": { "type": "string", "description": "Target channel ID launched on tap." },
+        "sortOrder": { "type": "integer", "description": "Display sort order." },
+        "status": { "type": "string", "enum": ["published", "hidden"], "description": "Visibility state." },
+        "createdBy": { "type": "string", "description": "Admin UID." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "titleKu", "subtitleKu", "imageUrl", "categoryTag", "targetChannelId",
+        "sortOrder", "status", "createdBy", "createdAt", "updatedAt"
+      ]
+    },
+    "EpgProgramItem": {
+      "title": "EpgProgramItem",
+      "description": "TV schedule program entry for a channel managed by the app admin.",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string", "description": "Channel ID this program belongs to." },
+        "titleKu": { "type": "string", "description": "Program title in Kurdish." },
+        "titleEn": { "type": "string", "description": "Program title in English." },
+        "startTime": { "type": "string", "description": "Start time HH:mm." },
+        "endTime": { "type": "string", "description": "End time HH:mm." },
+        "category": { "type": "string", "description": "Program category." },
+        "liveNow": { "type": "boolean", "description": "Whether program is highlighted as currently live." },
+        "descriptionKu": { "type": "string", "description": "Description in Kurdish." },
+        "descriptionEn": { "type": "string", "description": "Description in English." },
+        "status": { "type": "string", "enum": ["published", "hidden"], "description": "Visibility state." },
+        "createdBy": { "type": "string", "description": "Admin UID." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "channelId", "titleKu", "titleEn", "startTime", "endTime", "category",
+        "liveNow", "descriptionKu", "descriptionEn", "status", "createdBy", "createdAt", "updatedAt"
+      ]
+    },
+    "AppHomeConfig": {
+      "title": "AppHomeConfig",
+      "description": "Global home layout, announcement banner, and section visibility/title controls.",
+      "type": "object",
+      "properties": {
+        "announcementText": { "type": "string", "description": "Optional notice banner shown at the top of Home." },
+        "showFeaturedSlides": { "type": "boolean" },
+        "showSpotlight": { "type": "boolean" },
+        "showCategoryBento": { "type": "boolean" },
+        "showMoviesSection": { "type": "boolean" },
+        "showKurdishSection": { "type": "boolean" },
+        "showInternationalSection": { "type": "boolean" },
+        "showSportsSection": { "type": "boolean" },
+        "showLocalSection": { "type": "boolean" },
+        "kurdishSectionTitle": { "type": "string" },
+        "internationalSectionTitle": { "type": "string" },
+        "sportsSectionTitle": { "type": "string" },
+        "localSectionTitle": { "type": "string" },
+        "moviesSectionTitle": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "announcementText", "showFeaturedSlides", "showSpotlight", "showCategoryBento",
+        "showMoviesSection", "showKurdishSection", "showInternationalSection",
+        "showSportsSection", "showLocalSection", "kurdishSectionTitle",
+        "internationalSectionTitle", "sportsSectionTitle", "localSectionTitle",
+        "moviesSectionTitle", "updatedBy", "updatedAt"
+      ]
+    },
+    "AppUpdateConfig": {
+      "title": "AppUpdateConfig",
+      "description": "Admin-managed app update broadcast configuration (/app_config/update).",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "latestVersionCode": { "type": "integer" },
+        "latestVersionName": { "type": "string" },
+        "downloadUrl": { "type": "string" },
+        "titleKu": { "type": "string" },
+        "releaseNotesKu": { "type": "string" },
+        "forceUpdate": { "type": "boolean" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "enabled", "latestVersionCode", "latestVersionName", "downloadUrl",
+        "titleKu", "releaseNotesKu", "forceUpdate", "updatedBy", "updatedAt"
+      ]
+    },
+    "AppNotificationConfig": {
+      "title": "AppNotificationConfig",
+      "description": "Admin-managed app-wide broadcast notification message (/app_config/notification).",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "notificationId": { "type": "string", "description": "Unique broadcast ID generated each time a notification is sent." },
+        "titleKu": { "type": "string", "description": "Notification title shown to users." },
+        "messageKu": { "type": "string", "description": "Notification message body about the app." },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "enabled", "notificationId", "titleKu", "messageKu", "updatedBy", "updatedAt"
+      ]
+    },
+    "SocialAccountsConfig": {
+      "title": "SocialAccountsConfig",
+      "description": "Admin-managed public social media links and handles (/app_config/social) displayed in About.",
+      "type": "object",
+      "properties": {
+        "sectionTitleKu": { "type": "string" },
+        "instagram": { "type": "string" },
+        "telegram": { "type": "string" },
+        "tiktok": { "type": "string" },
+        "youtube": { "type": "string" },
+        "facebook": { "type": "string" },
+        "snapchat": { "type": "string" },
+        "xTwitter": { "type": "string" },
+        "whatsappOrWebsite": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sectionTitleKu", "instagram", "telegram", "tiktok", "youtube",
+        "facebook", "snapchat", "xTwitter", "whatsappOrWebsite", "updatedBy", "updatedAt"
+      ]
+    },
+    "AppIconsConfig": {
+      "title": "AppIconsConfig",
+      "description": "Admin-managed app icons, brand logo, and category icons (/app_config/icons).",
+      "type": "object",
+      "properties": {
+        "appLogoUrl": { "type": "string" },
+        "topMenu": { "type": "string" },
+        "topSearch": { "type": "string" },
+        "topSettings": { "type": "string" },
+        "topDownload": { "type": "string" },
+        "navHome": { "type": "string" },
+        "navLiveTv": { "type": "string" },
+        "navMovies": { "type": "string" },
+        "navEvents": { "type": "string" },
+        "navLibrary": { "type": "string" },
+        "navFavorites": { "type": "string" },
+        "navAbout": { "type": "string" },
+        "navAdmin": { "type": "string" },
+        "catAll": { "type": "string" },
+        "catFavorites": { "type": "string" },
+        "catKurdish": { "type": "string" },
+        "catLocal": { "type": "string" },
+        "catSports": { "type": "string" },
+        "catBeinEnt": { "type": "string" },
+        "catMbc": { "type": "string" },
+        "catMovie": { "type": "string" },
+        "catQuran": { "type": "string" },
+        "catKids": { "type": "string" },
+        "catTurkish": { "type": "string" },
+        "cat4kUhd": { "type": "string" },
+        "catOsn": { "type": "string" },
+        "catInternational": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "appLogoUrl", "topMenu", "topSearch", "topSettings", "topDownload",
+        "navHome", "navLiveTv", "navMovies", "navEvents", "navLibrary",
+        "navFavorites", "navAbout", "navAdmin", "catAll", "catFavorites",
+        "catKurdish", "catLocal", "catSports", "catBeinEnt", "catMbc",
+        "catMovie", "catQuran", "catKids", "catInternational", "updatedBy", "updatedAt"
+      ]
+    },
+    "MatchFixture": {
+      "title": "MatchFixture",
+      "description": "Admin-managed football match fixture in /matches/{matchId}.",
+      "type": "object",
+      "properties": {
+        "homeTeam": { "type": "string" },
+        "awayTeam": { "type": "string" },
+        "homeLogoUrl": { "type": "string" },
+        "awayLogoUrl": { "type": "string" },
+        "homeScore": { "type": "integer" },
+        "awayScore": { "type": "integer" },
+        "leagueName": { "type": "string" },
+        "matchTimeText": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "matchStatus": { "type": "string", "enum": ["LIVE", "UPCOMING", "FINISHED"] },
+        "targetChannelId": { "type": "string" },
+        "channelLabel": { "type": "string" },
+        "status": { "type": "string", "enum": ["published", "hidden"] },
+        "accentColorHex": { "type": "integer" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "homeTeam", "awayTeam", "leagueName", "matchTimeText", "dateKey",
+        "matchStatus", "targetChannelId", "channelLabel", "status",
+        "accentColorHex", "createdBy", "createdAt", "updatedAt"
+      ]
+    },
+    "Favorite": {
+      "title": "Favorite",
+      "description": "A user's favorited TV channel reference.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner user UID." },
+        "channelId": { "type": "string", "description": "Favorited channel ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp." }
+      },
+      "required": ["userId", "channelId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/Channel" },
+      "description": "Admin-managed live TV channels and built-in channel overrides."
+    },
+    "/vod/{vodId}": {
+      "schema": { "$ref": "#/entities/VodItem" },
+      "description": "Admin-managed movies and series streamed on demand."
+    },
+    "/slides/{slideId}": {
+      "schema": { "$ref": "#/entities/PromoSlideItem" },
+      "description": "Admin-managed Home featured banner slides."
+    },
+    "/epg_programs/{programId}": {
+      "schema": { "$ref": "#/entities/EpgProgramItem" },
+      "description": "Admin-managed EPG TV schedule programs."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppHomeConfig" },
+      "description": "Global Home screen configuration and announcement banner."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchFixture" },
+      "description": "Admin-managed sports match schedule entries."
+    },
+    "/users/{userId}/favorites/{channelId}": {
+      "schema": { "$ref": "#/entities/Favorite" },
+      "description": "Per-user saved favorite TV channels."
+    }
+  }
+}
