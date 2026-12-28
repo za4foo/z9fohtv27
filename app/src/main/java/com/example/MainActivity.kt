@@ -319,7 +319,10 @@ private fun Z9fohTvRoot(
               context = context,
               credentialManager = credentialManagerLazy.value,
               onAuthSuccess = { currentUser = Firebase.auth.currentUser },
-              onAuthError = { msg -> Log.e("Auth", msg) },
+              onAuthError = { msg ->
+                Log.e("Auth", msg)
+                viewModel.showFeedbackMessage(msg)
+              },
               scope = scope,
             )
           },

@@ -141,7 +141,8 @@ fun onGoogleSignInClicked(
       throw e
     } catch (e: Exception) {
       Log.e("Auth", "Google Sign-In failed", e)
-      onAuthError(e.localizedMessage ?: "Sign in failed")
+      val detail = e.localizedMessage?.takeIf { it.isNotBlank() } ?: e.message ?: e.javaClass.simpleName
+      onAuthError("Sign in failed (${e.javaClass.simpleName}): $detail")
     }
   }
 }
